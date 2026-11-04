@@ -78,23 +78,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
             cursor: 'pointer',
           }}
         >
-          <div
+          <img
+            src="/ECELL_LOGO.jpeg"
+            alt="E-Cell logo"
             style={{
               width: '32px',
               height: '32px',
               borderRadius: 'var(--radius-sm)',
-              backgroundColor: 'var(--brand-primary)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#ffffff',
-              fontWeight: 700,
-              fontSize: '1rem',
+              backgroundColor: '#ffffff',
+              objectFit: 'contain',
               boxShadow: 'var(--shadow-sm)',
             }}
-          >
-            E
-          </div>
+          />
           {!collapsed && (
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <span style={{ fontWeight: 600, fontSize: '0.875rem', color: 'var(--text-main)', lineHeight: 1.2 }}>

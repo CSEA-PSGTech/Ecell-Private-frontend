@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Lock, Mail, ArrowRight, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Input } from '@/components/common/Input';
+import { PasswordInput } from '@/components/common/PasswordInput';
 import { Button } from '@/components/common/Button';
 
 interface LoginPageProps {
@@ -51,23 +52,19 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onGoToSignup })
 
         {/* Brand */}
         <div style={{ textAlign: 'center', marginBottom: '0.25rem' }}>
-          <div
+          <img
+            src="/ECELL_LOGO.jpeg"
+            alt="E-Cell logo"
             style={{
-              width: '44px',
-              height: '44px',
+              width: '96px',
+              height: '76px',
               borderRadius: 'var(--radius-md)',
-              backgroundColor: 'var(--brand-primary)',
-              color: '#fff',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 700,
-              fontSize: '1.35rem',
+              backgroundColor: '#fff',
+              objectFit: 'contain',
+              display: 'inline-block',
               marginBottom: '1rem',
             }}
-          >
-            E
-          </div>
+          />
           <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-main)', letterSpacing: '-0.02em', marginBottom: '0.35rem' }}>
             E-Cell Private Portal
           </h1>
@@ -137,9 +134,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onGoToSignup })
               required
             />
 
-            <Input
+            <PasswordInput
               label="Password"
-              type="password"
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

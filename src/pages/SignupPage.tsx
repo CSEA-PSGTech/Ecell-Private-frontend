@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowRight, Lock, Mail, UserRound, Building2, BriefcaseBusiness } from 'lucide-react';
+import { ArrowRight, Lock, Mail, UserRound, BriefcaseBusiness } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Input } from '@/components/common/Input';
+import { PasswordInput } from '@/components/common/PasswordInput';
 import { Button } from '@/components/common/Button';
 
 interface SignupPageProps {
@@ -13,7 +14,6 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onSuccess, onGoToLogin }
   const { signup } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [department, setDepartment] = useState('');
   const [accountType, setAccountType] = useState<'student' | 'company'>('student');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -35,7 +35,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onSuccess, onGoToLogin }
 
     setIsLoading(true);
     try {
-      await signup(name, email, password, accountType === 'student' ? department : undefined, accountType);
+      await signup(name, email, password, accountType);
       onSuccess();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to create your account.');
@@ -57,23 +57,19 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onSuccess, onGoToLogin }
     >
       <div style={{ width: '100%', maxWidth: '420px', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
         <div style={{ textAlign: 'center' }}>
-          <div
+          <img
+            src="/ECELL_LOGO.jpeg"
+            alt="E-Cell logo"
             style={{
-              width: '44px',
-              height: '44px',
+              width: '96px',
+              height: '76px',
               borderRadius: 'var(--radius-md)',
-              backgroundColor: 'var(--brand-primary)',
-              color: '#fff',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 700,
-              fontSize: '1.35rem',
+              backgroundColor: '#fff',
+              objectFit: 'contain',
+              display: 'inline-block',
               marginBottom: '1rem',
             }}
-          >
-            E
-          </div>
+          />
           <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '0.35rem' }}>
             Join E-Cell
           </h1>
@@ -141,11 +137,8 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onSuccess, onGoToLogin }
               leftIcon={<Mail size={15} />}
               required
             />
-            {accountType === 'student' && (
-              <Input label="Department" type="text" placeholder="e.g. CSE" value={department} onChange={(event) => setDepartment(event.target.value)} leftIcon={<Building2 size={15} />} required />
-            )}
-            <Input label="Password" type="password" placeholder="At least 8 characters" value={password} onChange={(event) => setPassword(event.target.value)} leftIcon={<Lock size={15} />} minLength={8} required />
-            <Input label="Confirm Password" type="password" placeholder="Re-enter your password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} leftIcon={<Lock size={15} />} minLength={8} required />
+            <PasswordInput label="Password" placeholder="At least 8 characters" value={password} onChange={(event) => setPassword(event.target.value)} leftIcon={<Lock size={15} />} minLength={8} required />
+            <PasswordInput label="Confirm Password" placeholder="Re-enter your password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} leftIcon={<Lock size={15} />} minLength={8} required />
 
             <Button type="submit" variant="primary" size="md" isLoading={isLoading} icon={<ArrowRight size={14} />} style={{ marginTop: '0.5rem', width: '100%' }}>
               Create {accountType === 'student' ? 'Student' : 'Company'} Account

@@ -65,9 +65,9 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
                   maxWidth: '340px',
                 }}
               >
-                {availableProjects.map(({ project: p, role: r }) => (
+                {availableProjects.map(({ project: p }) => (
                   <option key={p.id} value={p.id}>
-                    {p.title} ({r})
+                    {p.title}
                   </option>
                 ))}
               </select>

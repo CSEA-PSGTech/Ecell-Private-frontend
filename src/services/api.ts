@@ -94,14 +94,21 @@ export interface ProjectAssignment {
 function mapProject(raw: Record<string, unknown>): Project {
   const id = String(raw.id);
   const deadline = String(raw.deadlineAt || new Date(8640000000000000).toISOString());
+  const rawDepartments = Array.isArray(raw.departments)
+    ? raw.departments
+    : Array.isArray(raw.targetDepartments) ? raw.targetDepartments : [];
   return {
     id,
     code: String(raw.code || id.slice(-6)),
     title: String(raw.title || raw.name || 'Untitled project'),
     description: String(raw.description || ''),
-    departments: Array.isArray(raw.departments)
-      ? raw.departments.map(String)
-      : Array.isArray(raw.targetDepartments) ? raw.targetDepartments.map(String) : [],
+    departments: rawDepartments.map((department) => {
+      if (typeof department === 'object' && department !== null) {
+        const value = department as Record<string, unknown>;
+        return String(value.name || value.code || value.id || '');
+      }
+      return String(department);
+    }).filter(Boolean),
     status: raw.status as Project['status'],
     deadline,
     mentorName: String(raw.mentorName || ''),
@@ -169,10 +176,10 @@ export const authService = {
     return { ...result, user: mapUser(result.user) };
   },
 
-  async signup(name: string, email: string, password: string, department?: string, accountType: 'student' | 'company' = 'student'): Promise<{ accessToken: string; refreshToken: string; user: User }> {
+  async signup(name: string, email: string, password: string, accountType: 'student' | 'company' = 'student'): Promise<{ accessToken: string; refreshToken: string; user: User }> {
     const result = await request<{ accessToken: string; refreshToken: string; user: User }>(
       '/auth/signup',
-      { method: 'POST', body: JSON.stringify({ name: name.trim(), email: email.trim(), password, accountType, department: department?.trim() || undefined }) },
+      { method: 'POST', body: JSON.stringify({ name: name.trim(), email: email.trim(), password, accountType }) },
       false,
     );
     return { ...result, user: mapUser(result.user) };
@@ -214,7 +221,7 @@ export const projectService = {
       return result.projects.map(mapProject);
     }
     const dashboard = await request<{ projects: Record<string, unknown>[] }>('/student');
-    return dashboard.projects.map(mapProject);
+    return dashboard.projects.map(mapProject).filter((project) => project.status === 'OPEN');
   },
 
   async getProjectById(id: string): Promise<Project | null> {

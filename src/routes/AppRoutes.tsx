@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { LoginPage } from '@/pages/LoginPage';
@@ -20,11 +20,12 @@ export const AppRoutes: React.FC = () => {
     return user ? (user.role === 'admin' ? '/admin' : '/discover') : '/login';
   });
 
-  const navigate = (path: string) => {
+  const navigate = useCallback((path: string) => {
+    if (path === currentPath) return;
     setCurrentPath(path);
     window.history.pushState(null, '', path);
     window.scrollTo(0, 0);
-  };
+  }, [currentPath]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -37,7 +38,7 @@ export const AppRoutes: React.FC = () => {
   // Update default route when user logs in/out or switches persona
   useEffect(() => {
     if (!isAuthenticated) {
-      if (currentPath !== '/login') {
+      if (currentPath !== '/login' && currentPath !== '/signup') {
         navigate('/login');
       }
     } else {
@@ -45,7 +46,7 @@ export const AppRoutes: React.FC = () => {
         navigate(user?.role === 'admin' ? '/admin' : '/discover');
       }
     }
-  }, [isAuthenticated, user?.role]);
+  }, [currentPath, isAuthenticated, user?.role, navigate]);
 
   // Auth Guard
   if (!isAuthenticated) {

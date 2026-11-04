@@ -9,7 +9,7 @@ interface AuthContextType {
   isLoading: boolean;
   sessionExpired: boolean;
   login: (email: string, password?: string) => Promise<void>;
-  signup: (name: string, email: string, password: string, department?: string, accountType?: 'student' | 'company') => Promise<void>;
+  signup: (name: string, email: string, password: string, accountType?: 'student' | 'company') => Promise<void>;
   logout: () => Promise<void>;
   switchPersona: (userId: string) => void;
   clearSessionExpired: () => void;
@@ -57,11 +57,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
   };
 
-  const signup = async (name: string, email: string, password: string, department?: string, accountType: 'student' | 'company' = 'student') => {
+  const signup = async (name: string, email: string, password: string, accountType: 'student' | 'company' = 'student') => {
     setIsLoading(true);
     setSessionExpired(false);
     try {
-      const res = await authService.signup(name, email, password, department, accountType);
+      const res = await authService.signup(name, email, password, accountType);
       setUser(res.user);
       localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, res.accessToken);
       localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, res.refreshToken);

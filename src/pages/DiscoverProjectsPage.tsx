@@ -19,25 +19,16 @@ export const DiscoverProjectsPage: React.FC<DiscoverProjectsPageProps> = ({ onOp
   const { projects, applications, getUserProjectRole, isLoading } = useProjectData();
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedDepartments, setSelectedDepartments] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<'deadline' | 'newest'>('deadline');
   const [activeModalProject, setActiveModalProject] = useState<Project | null>(null);
 
   // Per spec:
   // 1. OPEN projects only
   // 2. Deadline has not passed (no expired ghost cards)
-  // 3. Filtered to departments (multi-select)
-  // 4. Matches search query
+  // 3. Matches search query
   const eligibleProjects = projects.filter((p) => {
-    // Show ALL open, non-expired projects — any student can apply to any project
     if (p.status !== 'OPEN') return false;
     if (isDeadlinePassed(p.deadline)) return false;
-
-    // Filter by selected departments (user-driven UI filter, not account-based restriction)
-    if (selectedDepartments.length > 0) {
-      const hasMatch = p.departments.some((d) => selectedDepartments.includes(d));
-      if (!hasMatch) return false;
-    }
 
     // Filter by search query
     if (searchQuery.trim()) {
@@ -60,16 +51,7 @@ export const DiscoverProjectsPage: React.FC<DiscoverProjectsPageProps> = ({ onOp
     return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
   });
 
-  const handleDepartmentToggle = (dept: string) => {
-    if (selectedDepartments.includes(dept)) {
-      setSelectedDepartments(selectedDepartments.filter((d) => d !== dept));
-    } else {
-      setSelectedDepartments([...selectedDepartments, dept]);
-    }
-  };
-
-  const handleResetDepartments = () => {
-    setSelectedDepartments([]);
+  const handleResetFilters = () => {
     setSearchQuery('');
   };
 
@@ -105,9 +87,6 @@ export const DiscoverProjectsPage: React.FC<DiscoverProjectsPageProps> = ({ onOp
       <ProjectFilters
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        selectedDepartments={selectedDepartments}
-        onDepartmentToggle={handleDepartmentToggle}
-        onResetDepartments={handleResetDepartments}
         sortBy={sortBy}
         onSortChange={setSortBy}
       />
@@ -122,9 +101,9 @@ export const DiscoverProjectsPage: React.FC<DiscoverProjectsPageProps> = ({ onOp
       ) : sortedProjects.length === 0 ? (
         <EmptyState
           icon={<Compass size={32} />}
-          message="No active projects matched your search criteria or department filter."
+          message="No active projects matched your search criteria."
           actionLabel="Clear Filters"
-          onAction={handleResetDepartments}
+          onAction={handleResetFilters}
         />
       ) : (
         <div

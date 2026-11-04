@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Kanban } from 'lucide-react';
 import type { ProjectRole } from '@/types';
 import { useAuth } from '@/context/AuthContext';
@@ -30,9 +30,10 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
     deleteTask,
   } = useProjectData();
 
-  if (!user) return null;
-
-  const myProjects = getUserProjects(user.id);
+  const myProjects = useMemo(
+    () => (user ? getUserProjects(user.id) : []),
+    [getUserProjects, user],
+  );
 
   // Determine active project
   const [selectedProjectId, setSelectedProjectId] = useState<string>(() => {
@@ -46,13 +47,15 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
     if (initialProjectId && myProjects.some((m) => m.project.id === initialProjectId)) {
       setSelectedProjectId(initialProjectId);
     }
-  }, [initialProjectId]);
+  }, [initialProjectId, myProjects]);
 
   useEffect(() => {
     if (myProjects.length > 0 && !myProjects.some((m) => m.project.id === selectedProjectId)) {
       setSelectedProjectId(myProjects[0].project.id);
     }
-  }, [myProjects.length, selectedProjectId]);
+  }, [myProjects, selectedProjectId]);
+
+  if (!user) return null;
 
   if (myProjects.length === 0) {
     return (

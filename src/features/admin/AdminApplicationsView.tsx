@@ -21,6 +21,22 @@ export const AdminApplicationsView: React.FC<AdminApplicationsViewProps> = ({
 
   const pendingApps = applications.filter((a) => a.status === 'Under Review');
   const reviewedApps = applications.filter((a) => a.status === 'Accepted' || a.status === 'Rejected');
+  const pendingByProject = Array.from(
+    pendingApps.reduce((groups, application) => {
+      const key = application.projectId || application.projectTitle;
+      const existing = groups.get(key);
+      if (existing) {
+        existing.applications.push(application);
+      } else {
+        groups.set(key, {
+          title: application.projectTitle || 'Unassigned project',
+          code: application.projectCode,
+          applications: [application],
+        });
+      }
+      return groups;
+    }, new Map<string, { title: string; code: string; applications: Application[] }>()),
+  ).map(([, group]) => group);
 
   const handleReview = async (id: string, status: 'Accepted' | 'Rejected', studentName: string) => {
     setProcessingId(id);
@@ -96,38 +112,62 @@ export const AdminApplicationsView: React.FC<AdminApplicationsViewProps> = ({
             Review queue is clear. No applications are currently awaiting review.
           </div>
         ) : (
-          <div
-            style={{
-              width: '100%',
-              overflowX: 'auto',
-              backgroundColor: 'var(--bg-card)',
-              borderRadius: 'var(--radius-lg)',
-              border: '1px solid var(--border-subtle)',
-            }}
-          >
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.8125rem' }}>
-              <thead>
-                <tr
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            {pendingByProject.map((group) => (
+              <div
+                key={`${group.title}-${group.code}`}
+                style={{
+                  width: '100%',
+                  overflowX: 'auto',
+                  backgroundColor: 'var(--bg-card)',
+                  borderRadius: 'var(--radius-lg)',
+                  border: '1px solid var(--border-subtle)',
+                }}
+              >
+                <div
                   style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '0.75rem',
+                    padding: '0.9rem 1.25rem',
                     borderBottom: '1px solid var(--border-subtle)',
                     backgroundColor: 'var(--bg-elevated)',
-                    color: 'var(--text-muted)',
-                    fontSize: '0.6875rem',
-                    fontWeight: 600,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.05em',
                   }}
                 >
-                  <th style={{ padding: '0.75rem 1.25rem' }}>Candidate</th>
-                  <th style={{ padding: '0.75rem 1rem' }}>Project</th>
-                  <th style={{ padding: '0.75rem 1rem' }}>Dept</th>
-                  <th style={{ padding: '0.75rem 1rem' }}>Submitted</th>
-                  <th style={{ padding: '0.75rem 1rem' }}>Statement / Portfolio</th>
-                  <th style={{ padding: '0.75rem 1.25rem', textAlign: 'right' }}>Decision</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pendingApps.map((app) => {
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                    <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>{group.title}</span>
+                    {group.code && (
+                      <span style={{ fontSize: '0.6875rem', fontWeight: 700, color: 'var(--brand-primary)', backgroundColor: 'var(--brand-primary-light)', padding: '0.15rem 0.4rem', borderRadius: 'var(--radius-xs)' }}>
+                        {group.code}
+                      </span>
+                    )}
+                  </div>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                    {group.applications.length} {group.applications.length === 1 ? 'application' : 'applications'}
+                  </span>
+                </div>
+                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.8125rem' }}>
+                  <thead>
+                    <tr
+                      style={{
+                        borderBottom: '1px solid var(--border-subtle)',
+                        color: 'var(--text-muted)',
+                        fontSize: '0.6875rem',
+                        fontWeight: 600,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.05em',
+                      }}
+                    >
+                      <th style={{ padding: '0.75rem 1.25rem' }}>Candidate</th>
+                      <th style={{ padding: '0.75rem 1rem' }}>Dept</th>
+                      <th style={{ padding: '0.75rem 1rem' }}>Submitted</th>
+                      <th style={{ padding: '0.75rem 1rem' }}>Statement / Portfolio</th>
+                      <th style={{ padding: '0.75rem 1.25rem', textAlign: 'right' }}>Decision</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {group.applications.map((app) => {
                   const isProcessing = processingId === app.id;
 
                   return (
@@ -144,24 +184,6 @@ export const AdminApplicationsView: React.FC<AdminApplicationsViewProps> = ({
                         <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>{app.studentName}</div>
                         <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
                           {app.studentRollNumber || app.studentEmail}
-                        </div>
-                      </td>
-
-                      <td style={{ padding: '1rem' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                          <span style={{ fontWeight: 500, color: 'var(--text-main)' }}>{app.projectTitle}</span>
-                          <span
-                            style={{
-                              fontSize: '0.6875rem',
-                              fontWeight: 700,
-                              padding: '0.1rem 0.35rem',
-                              borderRadius: 'var(--radius-xs)',
-                              backgroundColor: 'var(--brand-primary-light)',
-                              color: 'var(--brand-primary)',
-                            }}
-                          >
-                            {app.projectCode}
-                          </span>
                         </div>
                       </td>
 
@@ -247,9 +269,11 @@ export const AdminApplicationsView: React.FC<AdminApplicationsViewProps> = ({
                       </td>
                     </tr>
                   );
-                })}
-              </tbody>
-            </table>
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ))}
           </div>
         )
       ) : (

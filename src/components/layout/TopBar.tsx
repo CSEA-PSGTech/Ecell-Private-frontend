@@ -23,6 +23,11 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenSearch }) => {
   const [profileOpen, setProfileOpen] = useState(false);
 
   const profileRef = useRef<HTMLDivElement>(null);
+  const accountLabel = user?.role === 'admin'
+    ? 'Administrator'
+    : user?.role === 'company'
+      ? 'Company'
+      : 'Student';
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -155,11 +160,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenSearch }) => {
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{user?.email}</div>
                 <div style={{ marginTop: '0.35rem' }}>
                   <Badge size="sm" variant={user?.role === 'admin' ? 'purple' : user?.role === 'company' ? 'purple' : 'info'}>
-                    {user?.role === 'admin'
-                      ? 'Administrator'
-                      : user?.role === 'company'
-                        ? 'Company'
-                        : `Student • ${user?.rollNumber || ''}`}
+                    {accountLabel}
                   </Badge>
                 </div>
               </div>

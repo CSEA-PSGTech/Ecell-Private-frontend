@@ -1,13 +1,9 @@
 import React from 'react';
-import { Search, SlidersHorizontal, RotateCcw } from 'lucide-react';
-import { DEPARTMENTS } from '@/utils/constants';
+import { Search, SlidersHorizontal } from 'lucide-react';
 
 interface ProjectFiltersProps {
   searchQuery: string;
   onSearchChange: (query: string) => void;
-  selectedDepartments: string[];
-  onDepartmentToggle: (dept: string) => void;
-  onResetDepartments: () => void;
   sortBy: 'deadline' | 'newest';
   onSortChange: (sort: 'deadline' | 'newest') => void;
 }
@@ -15,9 +11,6 @@ interface ProjectFiltersProps {
 export const ProjectFilters: React.FC<ProjectFiltersProps> = ({
   searchQuery,
   onSearchChange,
-  selectedDepartments,
-  onDepartmentToggle,
-  onResetDepartments,
   sortBy,
   onSortChange,
 }) => {
@@ -91,70 +84,6 @@ export const ProjectFilters: React.FC<ProjectFiltersProps> = ({
         </div>
       </div>
 
-      {/* Multi-select Department Filter Pills */}
-      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.4rem' }}>
-        <button
-          type="button"
-          onClick={onResetDepartments}
-          style={{
-            fontSize: '0.75rem',
-            padding: '0.25rem 0.65rem',
-            borderRadius: 'var(--radius-full)',
-            backgroundColor: selectedDepartments.length === 0 ? 'var(--brand-primary)' : 'var(--bg-elevated)',
-            color: selectedDepartments.length === 0 ? '#ffffff' : 'var(--text-secondary)',
-            fontWeight: 500,
-            border: '1px solid transparent',
-            cursor: 'pointer',
-            transition: 'all var(--transition-fast)',
-          }}
-        >
-          All Departments
-        </button>
-
-        {DEPARTMENTS.map((dept) => {
-          const isSelected = selectedDepartments.includes(dept);
-          return (
-            <button
-              key={dept}
-              type="button"
-              onClick={() => onDepartmentToggle(dept)}
-              style={{
-                fontSize: '0.75rem',
-                padding: '0.25rem 0.65rem',
-                borderRadius: 'var(--radius-full)',
-                backgroundColor: isSelected ? 'var(--brand-primary-light)' : 'var(--bg-input)',
-                color: isSelected ? 'var(--brand-primary)' : 'var(--text-secondary)',
-                border: `1px solid ${isSelected ? 'var(--brand-primary-border)' : 'var(--border-subtle)'}`,
-                fontWeight: isSelected ? 600 : 500,
-                cursor: 'pointer',
-                transition: 'all var(--transition-fast)',
-              }}
-            >
-              {dept}
-            </button>
-          );
-        })}
-
-        {selectedDepartments.length > 0 && (
-          <button
-            onClick={onResetDepartments}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.25rem',
-              fontSize: '0.75rem',
-              color: 'var(--text-muted)',
-              padding: '0.2rem 0.4rem',
-              cursor: 'pointer',
-              marginLeft: '0.25rem',
-            }}
-            title="Clear department filters"
-          >
-            <RotateCcw size={12} />
-            <span>Reset</span>
-          </button>
-        )}
-      </div>
     </div>
   );
 };
