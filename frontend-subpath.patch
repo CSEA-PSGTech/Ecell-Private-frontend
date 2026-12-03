@@ -1,0 +1,110 @@
+diff --git a/src/components/layout/Navbar.tsx b/src/components/layout/Navbar.tsx
+index 18d6e3c..e0381ec 100644
+--- a/src/components/layout/Navbar.tsx
++++ b/src/components/layout/Navbar.tsx
+@@ -17,7 +17,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
+       <div className="container navbar-container">
+         {/* Brand Logo */}
+         <div className="navbar-brand" onClick={() => onNavigate('/')}>
+-          <img className="logo-badge" src="/ECELL_LOGO.jpeg" alt="E-Cell logo" />
++          <img className="logo-badge" src={`${import.meta.env.BASE_URL}ECELL_LOGO.jpeg`} alt="E-Cell logo" />
+           <div>
+             <span className="brand-title">{APP_CONFIG.NAME}</span>
+             <span className="brand-subtitle">{APP_CONFIG.ORGANIZATION}</span>
+diff --git a/src/components/layout/Sidebar.tsx b/src/components/layout/Sidebar.tsx
+index ab2bd1e..5fa6aa8 100644
+--- a/src/components/layout/Sidebar.tsx
++++ b/src/components/layout/Sidebar.tsx
+@@ -79,7 +79,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
+           }}
+         >
+           <img
+-            src="/ECELL_LOGO.jpeg"
++            src={`${import.meta.env.BASE_URL}ECELL_LOGO.jpeg`}
+             alt="E-Cell logo"
+             style={{
+               width: '32px',
+diff --git a/src/pages/LoginPage.tsx b/src/pages/LoginPage.tsx
+index 1f1acaf..a8bc08a 100644
+--- a/src/pages/LoginPage.tsx
++++ b/src/pages/LoginPage.tsx
+@@ -53,7 +53,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onGoToSignup })
+         {/* Brand */}
+         <div style={{ textAlign: 'center', marginBottom: '0.25rem' }}>
+           <img
+-            src="/ECELL_LOGO.jpeg"
++            src={`${import.meta.env.BASE_URL}ECELL_LOGO.jpeg`}
+             alt="E-Cell logo"
+             style={{
+               width: '96px',
+diff --git a/src/pages/SignupPage.tsx b/src/pages/SignupPage.tsx
+index dadb687..b9e292a 100644
+--- a/src/pages/SignupPage.tsx
++++ b/src/pages/SignupPage.tsx
+@@ -58,7 +58,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onSuccess, onGoToLogin }
+       <div style={{ width: '100%', maxWidth: '420px', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+         <div style={{ textAlign: 'center' }}>
+           <img
+-            src="/ECELL_LOGO.jpeg"
++            src={`${import.meta.env.BASE_URL}ECELL_LOGO.jpeg`}
+             alt="E-Cell logo"
+             style={{
+               width: '96px',
+diff --git a/src/routes/AppRoutes.tsx b/src/routes/AppRoutes.tsx
+index d456dca..60ff95b 100644
+--- a/src/routes/AppRoutes.tsx
++++ b/src/routes/AppRoutes.tsx
+@@ -9,12 +9,23 @@ import { WorkspacePage } from '@/pages/WorkspacePage';
+ import { AdminPage } from '@/pages/AdminPage';
+ import { NotFoundPage } from '@/pages/NotFoundPage';
+ 
++// App is served under a subpath (e.g. /ecell-private/). Internal route names stay
++// root-relative ('/discover'); the base is stripped on read and added on write.
++const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
++
++const stripBase = (pathname: string): string => {
++  if (BASE && (pathname === BASE || pathname.startsWith(`${BASE}/`))) {
++    return pathname.slice(BASE.length) || '/';
++  }
++  return pathname;
++};
++
+ export const AppRoutes: React.FC = () => {
+   const { user, isAuthenticated } = useAuth();
+ 
+   // Internal path state supporting browser history
+   const [currentPath, setCurrentPath] = useState<string>(() => {
+-    const p = window.location.pathname;
++    const p = stripBase(window.location.pathname);
+     if (p && p !== '/') return p;
+     // Default route based on authentication
+     return user ? (user.role === 'admin' ? '/admin' : '/discover') : '/login';
+@@ -23,13 +34,13 @@ export const AppRoutes: React.FC = () => {
+   const navigate = useCallback((path: string) => {
+     if (path === currentPath) return;
+     setCurrentPath(path);
+-    window.history.pushState(null, '', path);
++    window.history.pushState(null, '', `${BASE}${path}`);
+     window.scrollTo(0, 0);
+   }, [currentPath]);
+ 
+   useEffect(() => {
+     const handlePopState = () => {
+-      setCurrentPath(window.location.pathname);
++      setCurrentPath(stripBase(window.location.pathname));
+     };
+     window.addEventListener('popstate', handlePopState);
+     return () => window.removeEventListener('popstate', handlePopState);
+diff --git a/vite.config.ts b/vite.config.ts
+index 5286da5..e83939b 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -4,6 +4,8 @@ import { defineConfig } from 'vite'
+ 
+ // https://vite.dev/config/
+ export default defineConfig({
++  // Subpath deployment (e.g. /ecell-private/); override with VITE_BASE_PATH
++  base: process.env.VITE_BASE_PATH || '/',
+   plugins: [react()],
+   resolve: {
+     alias: {
