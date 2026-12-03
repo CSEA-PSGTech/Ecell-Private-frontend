@@ -9,12 +9,29 @@ import { WorkspacePage } from '@/pages/WorkspacePage';
 import { AdminPage } from '@/pages/AdminPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 
+// '/ecell-private' (from vite `base: '/ecell-private/'`), or '' when base is '/'
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+// Browser pathname -> app route ('/ecell-private/discover' -> '/discover')
+const stripBase = (pathname: string): string => {
+  let p = pathname;
+  if (BASE && (p === BASE || p.startsWith(BASE + '/'))) {
+    p = p.slice(BASE.length);
+  }
+  if (!p.startsWith('/')) p = '/' + p;
+  if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
+  return p;
+};
+
+// App route -> browser URL ('/discover' -> '/ecell-private/discover')
+const withBase = (path: string): string => BASE + path;
+
 export const AppRoutes: React.FC = () => {
   const { user, isAuthenticated } = useAuth();
 
   // Internal path state supporting browser history
   const [currentPath, setCurrentPath] = useState<string>(() => {
-    const p = window.location.pathname;
+    const p = stripBase(window.location.pathname);
     if (p && p !== '/') return p;
     // Default route based on authentication
     return user ? (user.role === 'admin' ? '/admin' : '/discover') : '/login';
@@ -23,13 +40,13 @@ export const AppRoutes: React.FC = () => {
   const navigate = useCallback((path: string) => {
     if (path === currentPath) return;
     setCurrentPath(path);
-    window.history.pushState(null, '', path);
+    window.history.pushState(null, '', withBase(path));
     window.scrollTo(0, 0);
   }, [currentPath]);
 
   useEffect(() => {
     const handlePopState = () => {
-      setCurrentPath(window.location.pathname);
+      setCurrentPath(stripBase(window.location.pathname));
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
