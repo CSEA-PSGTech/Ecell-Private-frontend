@@ -79,7 +79,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           }}
         >
           <img
-            src="/ECELL_LOGO.jpeg"
+            src={`${import.meta.env.BASE_URL}ECELL_LOGO.jpeg`}
             alt="E-Cell logo"
             style={{
               width: '32px',

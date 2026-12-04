@@ -53,7 +53,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onGoToSignup })
         {/* Brand */}
         <div style={{ textAlign: 'center', marginBottom: '0.25rem' }}>
           <img
-            src="/ECELL_LOGO.jpeg"
+            src={`${import.meta.env.BASE_URL}ECELL_LOGO.jpeg`}
             alt="E-Cell logo"
             style={{
               width: '96px',

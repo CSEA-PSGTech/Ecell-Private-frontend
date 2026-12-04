@@ -58,7 +58,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onSuccess, onGoToLogin }
       <div style={{ width: '100%', maxWidth: '420px', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
         <div style={{ textAlign: 'center' }}>
           <img
-            src="/ECELL_LOGO.jpeg"
+            src={`${import.meta.env.BASE_URL}ECELL_LOGO.jpeg`}
             alt="E-Cell logo"
             style={{
               width: '96px',

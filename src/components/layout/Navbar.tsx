@@ -17,7 +17,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
       <div className="container navbar-container">
         {/* Brand Logo */}
         <div className="navbar-brand" onClick={() => onNavigate('/')}>
-          <img className="logo-badge" src="/ECELL_LOGO.jpeg" alt="E-Cell logo" />
+          <img className="logo-badge" src={`${import.meta.env.BASE_URL}ECELL_LOGO.jpeg`} alt="E-Cell logo" />
           <div>
             <span className="brand-title">{APP_CONFIG.NAME}</span>
             <span className="brand-subtitle">{APP_CONFIG.ORGANIZATION}</span>
